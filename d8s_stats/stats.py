@@ -32,14 +32,12 @@ def statistical_overview(
 
 def mode(data, *, result_if_no_mode: Any = None, raise_error_if_no_mode: bool = True):
     """Return the item in the data which occurs the greatest number of times."""
-    try:
-        result = statistics.mode(data)
-    except statistics.StatisticsError as e:
-        if not raise_error_if_no_mode or (result_if_no_mode is not None):
-            result = result_if_no_mode
-        else:
-            raise e
-    return result
+    modes = statistics.multimode(data)
+    if len(modes) == 1:
+        return modes[0]
+    if not raise_error_if_no_mode or (result_if_no_mode is not None):
+        return result_if_no_mode
+    raise statistics.StatisticsError("no unique mode")
 
 
 # TODO: research the differences between the functions for samples and the functions for whole populations (e.g. variance_of_sample vs variance)  # noqa: E501
