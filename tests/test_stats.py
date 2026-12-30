@@ -38,14 +38,11 @@ def test_mode_docs_1():
     assert mode([1, 2, 2]) == 2
     assert mode(["a", "a", 0]) == "a"
 
-    # this does different things based on the python version... in <3.8 it will raise a StatisticsError; in >= 3.8 it will return 1
-    # with pytest.raises(StatisticsError):
-    #     mode([1, 2])
-
-    # on Python >=3.8, statistics.mode returns the first mode encountered (1) rather than raising, so no error path is taken
-    assert mode([1, 2], raise_error_if_no_mode=False) == 1
-    # statistics.mode no longer raises for multi-modal input on Python >=3.8, so result_if_no_mode is not used here
-    assert mode([1, 2], result_if_no_mode="foo") == 1
+    # A tie has no unique mode. Keep this behavior consistent across Python versions.
+    with pytest.raises(StatisticsError, match="no unique mode"):
+        mode([1, 2])
+    assert mode([1, 2], raise_error_if_no_mode=False) is None
+    assert mode([1, 2], result_if_no_mode="foo") == "foo"
 
 
 def test_statistical_overview_docs_1():
